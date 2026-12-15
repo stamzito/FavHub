@@ -477,6 +477,43 @@
             background-color: var(--bg-card);
         }
 
+
+        .reorder-item.is-hidden-item {
+            opacity: 0.52;
+            border-style: dashed;
+        }
+
+        .reorder-hide-btn {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            background-color: var(--bg-card);
+        }
+
+        .reorder-hide-btn.hidden-active {
+            border-color: #f59e0b;
+            color: #fbbf24;
+            background-color: rgba(245, 158, 11, 0.14);
+        }
+
+        .hidden-status-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background-color: rgba(242, 97, 184, 0.14);
+            color: var(--accent);
+            border: 1px solid rgba(242, 97, 184, 0.45);
+            cursor: pointer;
+        }
+
+        .hidden-status-pill.visible {
+            display: inline-flex;
+        }
+
         .reorder-move-btn:disabled {
             opacity: 0.35;
             cursor: not-allowed;
@@ -1102,6 +1139,96 @@
             opacity: 1;
         }
 
+
+        .card-cat-badge-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: rgba(25, 20, 24, 0.82);
+            color: var(--accent);
+            border: 1px solid rgba(242, 97, 184, 0.78);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.15s, background-color 0.15s, color 0.15s;
+        }
+
+        .card-cat-badge-btn:hover {
+            background-color: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .card-cat-favicon {
+            width: 14px;
+            height: 14px;
+            object-fit: contain;
+            border-radius: 3px;
+            flex-shrink: 0;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .cat-entry-row {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr 1.2fr auto;
+            gap: 6px;
+            background: var(--bg-input);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            align-items: center;
+        }
+
+        .cat-entry-row input {
+            background-color: var(--bg-card);
+            padding: 7px 9px;
+            font-size: 12px;
+        }
+
+        .cat-entry-primary-tag {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .dup-choice-card {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .dup-choice-title {
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .dup-choice-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        @media (max-width: 900px) {
+            .cat-entry-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (max-width: 900px) {
             .main-layout {
                 flex-direction: column;
@@ -1130,6 +1257,9 @@
             <span class="lock-status-pill" id="lockStatusPill" title="Edição e exclusão de cards estão bloqueadas no menu de engrenagem">
                 🔒 Edição bloqueada
             </span>
+            <button type="button" class="hidden-status-pill" id="hiddenStatusPill" onclick="openOrderModal('categories')" title="Há categorias ou tags ocultas. Clique para gerenciar.">
+                🙈 Ocultos ativos
+            </button>
 
             <button class="btn-primary" id="newBookmarkHeaderBtn" onclick="openBookmarkModal()">+ Novo Favorito</button>
 
@@ -1263,19 +1393,17 @@
             </div>
 
             <div class="form-group">
-                <label>URL Principal (Link do Card)</label>
-                <input type="url" id="bmUrl" placeholder="https://..." required>
-            </div>
-
-            <div class="form-group">
                 <label>Link da Foto Principal (Capa / Avatar)</label>
                 <input type="url" id="bmImage" placeholder="https://.../foto.jpg (Opcional)">
             </div>
 
             <div class="form-group">
-                <label>Categoria</label>
-                <input type="text" id="bmCategory" list="categorySuggestions" placeholder="Ex: PIMPBUNNY, Modelos, Geral...">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <label style="margin:0;">Categorias + Links + Favicon (1º é o link principal do card)</label>
+                    <button type="button" onclick="addCategoryEntryRow()" style="padding:4px 10px; font-size:12px;">+ Adicionar Categoria</button>
+                </div>
                 <datalist id="categorySuggestions"></datalist>
+                <div id="categoriesEntriesEditor" style="display:flex; flex-direction:column; gap:8px;"></div>
             </div>
 
             <div class="form-group">
@@ -1300,17 +1428,53 @@
     </div>
 </div>
 
+
+<!-- Modal Conflito de Nome Duplicado -->
+<div class="modal-backdrop" id="duplicateNameModal">
+    <div class="modal">
+        <h3>⚠️ Nome de favorito já existe</h3>
+        <p id="dupModalIntro" style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45;"></p>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="dup-choice-card">
+                <div class="dup-choice-title">🔀 Mesclar nos cards</div>
+                <div id="dupMergeDesc" class="dup-choice-desc">
+                    Adiciona a(s) nova(s) Categoria + Link como opção adicional no card existente sem criar duplicata.
+                </div>
+                <div style="margin-top:4px;">
+                    <button type="button" class="btn-primary" onclick="resolveDuplicateChoice('merge')">Mesclar e adicionar categoria+link</button>
+                </div>
+            </div>
+
+            <div class="dup-choice-card">
+                <div class="dup-choice-title">📄 Manter separado e numerar</div>
+                <div id="dupSeparateDesc" class="dup-choice-desc">
+                    Cria ou mantém como um card separado renomeado automaticamente.
+                </div>
+                <div style="margin-top:4px;">
+                    <button type="button" onclick="resolveDuplicateChoice('separate')">Manter separado com sufixo numérico</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" onclick="cancelDuplicateResolution()">Voltar e editar</button>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Reorganizar Ordem de Categorias ou Tags -->
 <div class="modal-backdrop" id="orderModal" onclick="if(event.target === this) closeOrderModal()">
     <div class="modal">
         <h3 id="orderModalTitle">Reorganizar Ordem</h3>
         <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
-            Arraste os itens ou use as setas <b>▲ / ▼</b> para definir quem aparece em 1º, 2º, 3º...
+            Arraste os itens, use as setas <b>▲ / ▼</b> para reordenar ou clique em <b>👁️ / 🙈</b> para ocultar/exibir os cards vinculados.
         </p>
 
         <div class="import-toolbar">
             <button type="button" onclick="sortOrderModalItems('alpha')">Ordenar A → Z</button>
             <button type="button" onclick="sortOrderModalItems('count')">Ordenar por Quantidade</button>
+            <button type="button" onclick="unhideAllOrderModalItems()">👁️ Mostrar Todos</button>
         </div>
 
         <div class="reorder-list" id="reorderListContainer"></div>
@@ -1381,7 +1545,9 @@
             sortOrder: 'recent',
             editLocked: false,
             categoryOrder: [],
-            tagOrder: []
+            tagOrder: [],
+            hiddenCategories: [],
+            hiddenTags: []
         }
     };
     let selectedCategories = [];
@@ -1463,13 +1629,16 @@
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
-                db.bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks.map((b, i) => ({
-                    ...b,
-                    createdAt: typeof b.createdAt === 'number' ? b.createdAt : (Date.now() - i * 1000),
-                    accessCount: typeof b.accessCount === 'number' && b.accessCount >= 0 ? b.accessCount : 0,
-                    tags: Array.isArray(b.tags) ? b.tags : normalizeTags(b.tags || ''),
-                    relatedLinks: normalizeRelatedLinks(b.relatedLinks)
-                })) : [];
+                db.bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks.map((b, i) => {
+                    const normalized = {
+                        ...b,
+                        createdAt: typeof b.createdAt === 'number' ? b.createdAt : (Date.now() - i * 1000),
+                        accessCount: typeof b.accessCount === 'number' && b.accessCount >= 0 ? b.accessCount : 0,
+                        tags: Array.isArray(b.tags) ? b.tags : normalizeTags(b.tags || ''),
+                        relatedLinks: normalizeRelatedLinks(b.relatedLinks)
+                    };
+                    return syncBookmarkLegacyFields(normalized);
+                }) : [];
                 db.models = Array.isArray(parsed.models) ? parsed.models : [];
                 const isDark = parsed.settings && typeof parsed.settings.darkTheme === 'boolean'
                     ? parsed.settings.darkTheme
@@ -1479,6 +1648,8 @@
                 db.settings.sortOrder = savedSort;
                 db.settings.categoryOrder = Array.isArray(parsed.settings?.categoryOrder) ? parsed.settings.categoryOrder : [];
                 db.settings.tagOrder = Array.isArray(parsed.settings?.tagOrder) ? parsed.settings.tagOrder : [];
+                db.settings.hiddenCategories = Array.isArray(parsed.settings?.hiddenCategories) ? parsed.settings.hiddenCategories : [];
+                db.settings.hiddenTags = Array.isArray(parsed.settings?.hiddenTags) ? parsed.settings.hiddenTags : [];
                 applyEditLockState(Boolean(parsed.settings?.editLocked));
                 const sortEl = document.getElementById('sortOrderSelect');
                 if (sortEl) sortEl.value = savedSort;
@@ -1558,15 +1729,70 @@
             .map(([name, count]) => ({ name, count }));
     }
 
+    function getHiddenCategoriesSet() {
+        const list = Array.isArray(db.settings?.hiddenCategories) ? db.settings.hiddenCategories : [];
+        return new Set(list.map(s => String(s).trim().toLowerCase()).filter(Boolean));
+    }
+
+    function getHiddenTagsSet() {
+        const list = Array.isArray(db.settings?.hiddenTags) ? db.settings.hiddenTags : [];
+        return new Set(list.map(s => String(s).trim().toLowerCase()).filter(Boolean));
+    }
+
+    function isBookmarkHiddenBySettings(b) {
+        const hiddenCats = getHiddenCategoriesSet();
+        const hiddenTags = getHiddenTagsSet();
+        if (hiddenCats.size === 0 && hiddenTags.size === 0) return false;
+
+        if (hiddenCats.size > 0) {
+            const catNames = getBookmarkAllCategoryNames(b);
+            if (catNames.some(cn => hiddenCats.has(cn.toLowerCase()))) {
+                return true;
+            }
+        }
+
+        if (hiddenTags.size > 0) {
+            const tags = normalizeTags(b.tags);
+            if (tags.some(t => hiddenTags.has(t.toLowerCase()))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function updateHiddenStatusPill() {
+        const pill = document.getElementById('hiddenStatusPill');
+        if (!pill) return;
+        const hiddenCatsCount = getHiddenCategoriesSet().size;
+        const hiddenTagsCount = getHiddenTagsSet().size;
+        const totalHidden = hiddenCatsCount + hiddenTagsCount;
+        if (totalHidden > 0) {
+            pill.classList.add('visible');
+            pill.textContent = `🙈 ${totalHidden} ${totalHidden === 1 ? 'oculto' : 'ocultos'}`;
+            pill.onclick = () => openOrderModal(hiddenCatsCount > 0 ? 'categories' : 'tags');
+        } else {
+            pill.classList.remove('visible');
+        }
+    }
+
     function openOrderModal(type) {
         currentOrderModalType = type;
         const titleEl = document.getElementById('orderModalTitle');
         if (type === 'categories') {
-            titleEl.textContent = '↕️ Reorganizar Categorias';
-            workingOrderItems = getOrderedCategories();
+            titleEl.textContent = '↕️ Organizar e Ocultar Categorias';
+            const hiddenSet = getHiddenCategoriesSet();
+            workingOrderItems = getOrderedCategories().map(item => ({
+                ...item,
+                hidden: hiddenSet.has(item.name.toLowerCase())
+            }));
         } else {
-            titleEl.textContent = '🏷️ Reorganizar Tags';
-            workingOrderItems = getOrderedTags();
+            titleEl.textContent = '🏷️ Organizar e Ocultar Tags';
+            const hiddenSet = getHiddenTagsSet();
+            workingOrderItems = getOrderedTags().map(item => ({
+                ...item,
+                hidden: hiddenSet.has(item.name.toLowerCase())
+            }));
         }
         renderOrderModalList();
         document.getElementById('orderModal').classList.add('open');
@@ -1575,6 +1801,17 @@
     function closeOrderModal() {
         document.getElementById('orderModal').classList.remove('open');
         workingOrderItems = [];
+    }
+
+    function toggleOrderItemHidden(index) {
+        if (!workingOrderItems[index]) return;
+        workingOrderItems[index].hidden = !workingOrderItems[index].hidden;
+        renderOrderModalList();
+    }
+
+    function unhideAllOrderModalItems() {
+        workingOrderItems.forEach(item => { item.hidden = false; });
+        renderOrderModalList();
     }
 
     function renderOrderModalList() {
@@ -1588,7 +1825,7 @@
 
         const prefix = currentOrderModalType === 'tags' ? '#' : '';
         container.innerHTML = workingOrderItems.map((item, idx) => `
-            <div class="reorder-item"
+            <div class="reorder-item ${item.hidden ? 'is-hidden-item' : ''}"
                  draggable="true"
                  ondragstart="handleReorderDragStart(event, ${idx})"
                  ondragover="handleReorderDragOver(event)"
@@ -1598,9 +1835,12 @@
                 <div class="reorder-item-left">
                     <span class="reorder-pos-badge">${idx + 1}º</span>
                     <span class="reorder-item-name" title="${escapeHtml(prefix + item.name)}">${escapeHtml(prefix + item.name)}</span>
-                    <span class="reorder-item-count">(${item.count})</span>
+                    <span class="reorder-item-count">(${item.count})${item.hidden ? ' • Oculto' : ''}</span>
                 </div>
                 <div class="reorder-item-controls">
+                    <button type="button" class="reorder-hide-btn ${item.hidden ? 'hidden-active' : ''}" onclick="toggleOrderItemHidden(${idx})" title="${item.hidden ? 'Clique para mostrar novamente' : 'Clique para ocultar cards com este item'}">
+                        ${item.hidden ? '🙈 Oculto' : '👁️ Visível'}
+                    </button>
                     <button type="button" class="reorder-move-btn" onclick="moveOrderItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir posição">▲</button>
                     <button type="button" class="reorder-move-btn" onclick="moveOrderItem(${idx}, 1)" ${idx === workingOrderItems.length - 1 ? 'disabled' : ''} title="Descer posição">▼</button>
                 </div>
@@ -1658,17 +1898,24 @@
 
     function saveOrderModal() {
         const orderedNames = workingOrderItems.map(i => i.name);
+        const hiddenNames = workingOrderItems.filter(i => i.hidden).map(i => i.name);
+
         if (currentOrderModalType === 'categories') {
             db.settings.categoryOrder = orderedNames;
-            renderCategories();
-            showToast('Ordem das categorias salva!');
+            db.settings.hiddenCategories = hiddenNames;
+            const hiddenSet = new Set(hiddenNames.map(n => n.toLowerCase()));
+            selectedCategories = selectedCategories.filter(c => !hiddenSet.has(c.toLowerCase()));
+            showToast('Categorias atualizadas!');
         } else {
             db.settings.tagOrder = orderedNames;
-            renderTagsFilter();
-            showToast('Ordem das tags salva!');
+            db.settings.hiddenTags = hiddenNames;
+            const hiddenSet = new Set(hiddenNames.map(n => n.toLowerCase()));
+            selectedTags = selectedTags.filter(t => !hiddenSet.has(t.toLowerCase()));
+            showToast('Tags atualizadas!');
         }
         saveToLocal();
         closeOrderModal();
+        renderAll();
     }
 
     // --- FILTROS (CATEGORIAS E TAGS MÚLTIPLAS) ---
@@ -1731,18 +1978,20 @@
         const bar = document.getElementById('tagBar');
         const datalist = document.getElementById('tagSuggestions');
         const clearBtn = document.getElementById('clearAllFiltersBtn');
+        const hiddenTagsSet = getHiddenTagsSet();
 
         clearBtn.style.display = (selectedCategories.length > 0 || selectedTags.length > 0) ? 'inline-block' : 'none';
         updateTagMatchModeButton();
 
-        const sortedTags = getOrderedTags();
+        const allTags = getOrderedTags();
+        const visibleTags = allTags.filter(t => !hiddenTagsSet.has(t.name.toLowerCase()));
 
         bar.innerHTML = '';
         datalist.innerHTML = '';
 
         const allPill = document.createElement('button');
         allPill.className = `filter-pill tag-pill ${selectedTags.length === 0 ? 'active' : ''}`;
-        allPill.textContent = `Todas (${sortedTags.length})`;
+        allPill.textContent = `Todas (${visibleTags.length})`;
         allPill.onclick = () => {
             selectedTags = [];
             renderBookmarks();
@@ -1750,14 +1999,16 @@
         };
         bar.appendChild(allPill);
 
-        sortedTags.forEach(({ name: tag, count }) => {
+        visibleTags.forEach(({ name: tag, count }) => {
             const isSelected = selectedTags.includes(tag);
             const pill = document.createElement('button');
             pill.className = `filter-pill tag-pill ${isSelected ? 'active' : ''}`;
             pill.textContent = `${isSelected ? '✓ ' : ''}#${tag} (${count})`;
             pill.onclick = () => selectTagFilter(tag);
             bar.appendChild(pill);
+        });
 
+        allTags.forEach(({ name: tag }) => {
             const opt = document.createElement('option');
             opt.value = tag;
             datalist.appendChild(opt);
@@ -2295,6 +2546,12 @@ Digite LIMPAR para confirmar:`);
                     if (Array.isArray(parsed.settings.tagOrder)) {
                         db.settings.tagOrder = parsed.settings.tagOrder;
                     }
+                    if (Array.isArray(parsed.settings.hiddenCategories)) {
+                        db.settings.hiddenCategories = parsed.settings.hiddenCategories;
+                    }
+                    if (Array.isArray(parsed.settings.hiddenTags)) {
+                        db.settings.hiddenTags = parsed.settings.hiddenTags;
+                    }
                     if (typeof parsed.settings.editLocked === 'boolean') {
                         applyEditLockState(parsed.settings.editLocked);
                     }
@@ -2347,6 +2604,18 @@ Digite LIMPAR para confirmar:`);
                 });
 
                 bms.forEach(bm => {
+                    const rawEntries = Array.isArray(bm.categoryEntries) && bm.categoryEntries.length > 0
+                        ? bm.categoryEntries.map(e => ({
+                            category: String(e.category || folderName || 'Geral').trim() || 'Geral',
+                            url: String(e.url || bm.url || '').trim(),
+                            favicon: String(e.favicon || bm.categoryFavicon || '').trim()
+                        })).filter(e => e.url)
+                        : [{
+                            category: folderName,
+                            url: String(bm.url || '').trim(),
+                            favicon: String(bm.categoryFavicon || '').trim()
+                        }];
+                    const matchedEntryFavicon = (rawEntries.find(e => e.category.toLowerCase() === folderName.toLowerCase()) || rawEntries[0] || {}).favicon || '';
                     items.push({
                         id: `item_${seq++}`,
                         parentId: folderId,
@@ -2357,6 +2626,8 @@ Digite LIMPAR para confirmar:`);
                         url: bm.url,
                         image: bm.image || '',
                         category: folderName,
+                        categoryFavicon: bm.categoryFavicon || matchedEntryFavicon || '',
+                        categoryEntries: rawEntries,
                         tags: normalizeTags(bm.tags),
                         relatedLinks: normalizeRelatedLinks(bm.relatedLinks),
                         depth: 1,
@@ -2521,8 +2792,20 @@ Digite LIMPAR para confirmar:`);
                 const mergedTags = normalizeTags([...(item.tags || []), ...extraTags]);
                 const relLinks = normalizeRelatedLinks(item.relatedLinks);
 
+                const itemEntries = Array.isArray(item.categoryEntries) && item.categoryEntries.length > 0
+                    ? item.categoryEntries.map(e => ({
+                        category: String(e.category || item.category || 'Geral').trim() || 'Geral',
+                        url: String(e.url || item.url || '').trim(),
+                        favicon: String(e.favicon || item.categoryFavicon || '').trim()
+                    })).filter(e => e.url)
+                    : [{
+                        category: item.category || 'Geral',
+                        url: item.url,
+                        favicon: item.categoryFavicon || ''
+                    }];
+
                 if (existingIdx === -1) {
-                    db.bookmarks.push({
+                    const newRecord = syncBookmarkLegacyFields({
                         id: 'bm_' + Date.now() + Math.random().toString(36).substr(2, 5),
                         createdAt: typeof item.createdAt === 'number' ? item.createdAt : (Date.now() + importedBm),
                         accessCount: typeof item.accessCount === 'number' ? item.accessCount : 0,
@@ -2530,13 +2813,29 @@ Digite LIMPAR para confirmar:`);
                         url: item.url,
                         image: item.image || '',
                         category: item.category || 'Geral',
+                        categoryFavicon: item.categoryFavicon || (itemEntries[0] && itemEntries[0].favicon) || '',
+                        categoryEntries: itemEntries,
                         tags: mergedTags,
                         relatedLinks: relLinks
                     });
+                    db.bookmarks.push(newRecord);
                     importedBm++;
                 } else if (overwriteExisting) {
-                    const prev = db.bookmarks[existingIdx];
-                    db.bookmarks[existingIdx] = {
+                    const prev = syncBookmarkLegacyFields({ ...db.bookmarks[existingIdx] });
+                    const mergedEntries = [...(prev.categoryEntries || [])];
+                    itemEntries.forEach(ie => {
+                        const foundIdx = mergedEntries.findIndex(me => me.category.toLowerCase() === ie.category.toLowerCase());
+                        if (foundIdx !== -1) {
+                            mergedEntries[foundIdx] = {
+                                category: ie.category || mergedEntries[foundIdx].category,
+                                url: ie.url || mergedEntries[foundIdx].url,
+                                favicon: ie.favicon || mergedEntries[foundIdx].favicon || ''
+                            };
+                        } else {
+                            mergedEntries.push({ ...ie });
+                        }
+                    });
+                    const updatedRecord = syncBookmarkLegacyFields({
                         ...prev,
                         createdAt: typeof item.createdAt === 'number' ? item.createdAt : (prev.createdAt || Date.now()),
                         accessCount: typeof item.accessCount === 'number' ? Math.max(item.accessCount, prev.accessCount || 0) : (prev.accessCount || 0),
@@ -2544,9 +2843,12 @@ Digite LIMPAR para confirmar:`);
                         url: item.url,
                         image: item.image || prev.image || '',
                         category: item.category || prev.category || 'Geral',
+                        categoryFavicon: item.categoryFavicon || prev.categoryFavicon || (mergedEntries[0] && mergedEntries[0].favicon) || '',
+                        categoryEntries: mergedEntries,
                         tags: normalizeTags([...(prev.tags || []), ...mergedTags]),
                         relatedLinks: relLinks.length > 0 ? relLinks : normalizeRelatedLinks(prev.relatedLinks)
-                    };
+                    });
+                    db.bookmarks[existingIdx] = updatedRecord;
                     updatedBm++;
                 }
             } else if (item.type === 'model' && item.title) {
@@ -2625,16 +2927,18 @@ Digite LIMPAR para confirmar:`);
         const fileName = `${dataStr}_${horaStr}.json`;
 
         const fullBackup = {
-            version: 5,
+            version: 7,
             exportedAt: now.toISOString(),
             settings: {
                 darkTheme: document.documentElement.classList.contains('theme-dark'),
                 sortOrder: (db.settings && db.settings.sortOrder) || 'recent',
                 editLocked: Boolean(db.settings?.editLocked),
                 categoryOrder: Array.isArray(db.settings?.categoryOrder) ? db.settings.categoryOrder : [],
-                tagOrder: Array.isArray(db.settings?.tagOrder) ? db.settings.tagOrder : []
+                tagOrder: Array.isArray(db.settings?.tagOrder) ? db.settings.tagOrder : [],
+                hiddenCategories: Array.isArray(db.settings?.hiddenCategories) ? db.settings.hiddenCategories : [],
+                hiddenTags: Array.isArray(db.settings?.hiddenTags) ? db.settings.hiddenTags : []
             },
-            bookmarks: db.bookmarks,
+            bookmarks: db.bookmarks.map(b => syncBookmarkLegacyFields({ ...b })),
             models: db.models
         };
 
@@ -2659,7 +2963,548 @@ Digite LIMPAR para confirmar:`);
         });
     }
 
+    let pendingDuplicatePayload = null;
+
+    function getCategoryFaviconMap() {
+        const map = new Map();
+        db.bookmarks.forEach(b => {
+            const entries = getBookmarkCategoryEntries(b);
+            entries.forEach(ent => {
+                if (ent.category && ent.favicon && !map.has(ent.category.toLowerCase())) {
+                    map.set(ent.category.toLowerCase(), ent.favicon);
+                }
+            });
+            if (b.category && b.categoryFavicon && !map.has(b.category.toLowerCase())) {
+                map.set(b.category.toLowerCase(), b.categoryFavicon);
+            }
+        });
+        return map;
+    }
+
+    function getBookmarkCategoryEntries(b) {
+        if (Array.isArray(b.categoryEntries) && b.categoryEntries.length > 0) {
+            return b.categoryEntries
+                .map(e => ({
+                    category: String(e.category || b.category || 'Geral').trim() || 'Geral',
+                    url: String(e.url || b.url || '').trim(),
+                    favicon: String(e.favicon || b.categoryFavicon || '').trim()
+                }))
+                .filter(e => e.url);
+        }
+        const fallbackUrl = String(b.url || '').trim();
+        const rawCats = String(b.category || 'Geral')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
+        const catList = rawCats.length > 0 ? rawCats : ['Geral'];
+        const fav = String(b.categoryFavicon || '').trim();
+        if (!fallbackUrl) return [];
+        return catList.map((catName, idx) => ({
+            category: catName,
+            url: fallbackUrl,
+            favicon: idx === 0 ? fav : ''
+        }));
+    }
+
+    function getBookmarkAllCategoryNames(b) {
+        const entries = getBookmarkCategoryEntries(b);
+        if (entries.length > 0) {
+            return [...new Set(entries.map(e => e.category).filter(Boolean))];
+        }
+        return [String(b.category || 'Geral').trim() || 'Geral'];
+    }
+
+    function syncBookmarkLegacyFields(bm) {
+        const entries = getBookmarkCategoryEntries(bm);
+        bm.categoryEntries = entries;
+        if (entries.length > 0) {
+            bm.url = entries[0].url;
+            bm.category = entries[0].category;
+            bm.categoryFavicon = entries[0].favicon || '';
+        } else {
+            bm.category = String(bm.category || 'Geral').trim() || 'Geral';
+            bm.categoryFavicon = String(bm.categoryFavicon || '').trim();
+        }
+        return bm;
+    }
+
+    function addCategoryEntryRow(entry = { category: '', url: '', favicon: '' }) {
+        const container = document.getElementById('categoriesEntriesEditor');
+        const index = container.children.length;
+        const row = document.createElement('div');
+        row.className = 'cat-entry-row';
+        row.innerHTML = `
+            <div>
+                <span class="cat-entry-primary-tag">${index === 0 ? 'Principal (Card)' : 'Opção ' + (index + 1)}</span>
+                <input type="text" class="cat-entry-name" list="categorySuggestions" placeholder="Categoria (ex: PIMPBUNNY)" value="${escapeHtml(entry.category || '')}">
+            </div>
+            <div>
+                <span class="cat-entry-primary-tag">&nbsp;</span>
+                <input type="url" class="cat-entry-url" placeholder="https://link-da-categoria..." value="${escapeHtml(entry.url || '')}">
+            </div>
+            <div>
+                <span class="cat-entry-primary-tag">&nbsp;</span>
+                <input type="url" class="cat-entry-favicon" placeholder="Favicon .png / .ico (opcional)" value="${escapeHtml(entry.favicon || '')}">
+            </div>
+            <div style="padding-top:16px;">
+                <button type="button" onclick="removeCategoryEntryRow(this)" title="Remover categoria+link" style="padding:6px 9px;">✕</button>
+            </div>
+        `;
+        container.appendChild(row);
+        refreshCategoryEntryLabels();
+    }
+
+    function removeCategoryEntryRow(btn) {
+        const container = document.getElementById('categoriesEntriesEditor');
+        if (container.children.length <= 1) {
+            showToast('Mantenha pelo menos uma linha de Categoria + Link.');
+            return;
+        }
+        btn.closest('.cat-entry-row').remove();
+        refreshCategoryEntryLabels();
+    }
+
+    function refreshCategoryEntryLabels() {
+        const rows = document.querySelectorAll('#categoriesEntriesEditor .cat-entry-row');
+        rows.forEach((row, idx) => {
+            const tags = row.querySelectorAll('.cat-entry-primary-tag');
+            if (tags[0]) {
+                tags[0].textContent = idx === 0 ? 'Principal (Card)' : `Opção ${idx + 1}`;
+            }
+        });
+    }
+
+    function collectCategoryEntriesFromForm() {
+        const rows = document.querySelectorAll('#categoriesEntriesEditor .cat-entry-row');
+        const entries = [];
+        rows.forEach(row => {
+            const catVal = row.querySelector('.cat-entry-name').value.trim();
+            const urlVal = row.querySelector('.cat-entry-url').value.trim();
+            const favVal = row.querySelector('.cat-entry-favicon').value.trim();
+            if (urlVal) {
+                entries.push({
+                    category: catVal || 'Geral',
+                    url: urlVal,
+                    favicon: favVal
+                });
+            }
+        });
+        return entries;
+    }
+
+    function getUniqueNumberedName(baseName, excludeId = null) {
+        const trimmed = String(baseName || '').trim();
+        const existingNames = new Set(
+            db.bookmarks
+                .filter(b => b.id !== excludeId)
+                .map(b => String(b.name || '').trim().toLowerCase())
+        );
+        if (!existingNames.has(trimmed.toLowerCase())) return trimmed;
+        let n = 1;
+        while (existingNames.has(`${trimmed} (${n})`.toLowerCase())) {
+            n++;
+        }
+        return `${trimmed} (${n})`;
+    }
+
+    function findDuplicateByName(name, excludeId = null) {
+        const target = String(name || '').trim().toLowerCase();
+        if (!target) return null;
+        return db.bookmarks.find(b => b.id !== excludeId && String(b.name || '').trim().toLowerCase() === target) || null;
+    }
+
+    function openDuplicateNameModal(payload) {
+        pendingDuplicatePayload = payload;
+        const suggestedName = getUniqueNumberedName(payload.name, payload.isEditing ? payload.id : null);
+        document.getElementById('dupModalIntro').innerHTML =
+            `Já existe um favorito chamado <b>"${escapeHtml(payload.name)}"</b>. Como deseja proceder?`;
+        document.getElementById('dupMergeDesc').textContent =
+            `Mescla a(s) Categoria + Link informada(s) no card existente de "${payload.name}" (mantendo os links já cadastrados).`;
+        document.getElementById('dupSeparateDesc').textContent =
+            `Mantém os cards separados renomeando este como "${suggestedName}".`;
+        document.getElementById('duplicateNameModal').classList.add('open');
+    }
+
+    function cancelDuplicateResolution() {
+        pendingDuplicatePayload = null;
+        document.getElementById('duplicateNameModal').classList.remove('open');
+    }
+
+    function resolveDuplicateChoice(mode) {
+        if (!pendingDuplicatePayload) return;
+        const payload = pendingDuplicatePayload;
+        pendingDuplicatePayload = null;
+        document.getElementById('duplicateNameModal').classList.remove('open');
+
+        if (mode === 'merge') {
+            const targetIdx = db.bookmarks.findIndex(b => b.id === payload.duplicateTargetId);
+            if (targetIdx !== -1) {
+                const target = syncBookmarkLegacyFields({ ...db.bookmarks[targetIdx] });
+                const existingEntries = [...target.categoryEntries];
+
+                payload.categoryEntries.forEach(newEnt => {
+                    const sameCatIdx = existingEntries.findIndex(
+                        e => e.category.toLowerCase() === newEnt.category.toLowerCase()
+                    );
+                    if (sameCatIdx !== -1) {
+                        existingEntries[sameCatIdx] = {
+                            category: newEnt.category || existingEntries[sameCatIdx].category,
+                            url: newEnt.url || existingEntries[sameCatIdx].url,
+                            favicon: newEnt.favicon || existingEntries[sameCatIdx].favicon || ''
+                        };
+                    } else {
+                        existingEntries.push({ ...newEnt });
+                    }
+                });
+
+                target.categoryEntries = existingEntries;
+                target.image = payload.image || target.image || '';
+                target.tags = normalizeTags([...(target.tags || []), ...(payload.tags || [])]);
+                target.relatedLinks = [
+                    ...normalizeRelatedLinks(target.relatedLinks),
+                    ...normalizeRelatedLinks(payload.relatedLinks)
+                ];
+                syncBookmarkLegacyFields(target);
+
+                if (payload.isEditing) {
+                    db.bookmarks = db.bookmarks.filter(b => b.id !== payload.id);
+                    const updatedIdx = db.bookmarks.findIndex(b => b.id === target.id);
+                    if (updatedIdx !== -1) db.bookmarks[updatedIdx] = target;
+                } else {
+                    db.bookmarks[targetIdx] = target;
+                }
+
+                saveToLocal();
+                closeBookmarkModal();
+                renderAll();
+                showToast(`Mesclado em "${target.name}"!`);
+                return;
+            }
+        }
+
+        const numberedName = getUniqueNumberedName(payload.name, payload.isEditing ? payload.id : null);
+        finalizeBookmarkSave({ ...payload, name: numberedName });
+    }
+
+    function finalizeBookmarkSave(payload) {
+        const record = {
+            name: payload.name,
+            url: payload.categoryEntries[0].url,
+            image: payload.image,
+            category: payload.categoryEntries[0].category,
+            categoryFavicon: payload.categoryEntries[0].favicon || '',
+            categoryEntries: payload.categoryEntries,
+            tags: payload.tags,
+            relatedLinks: payload.relatedLinks
+        };
+
+        if (payload.isEditing) {
+            const idx = db.bookmarks.findIndex(b => b.id === payload.id);
+            if (idx !== -1) {
+                db.bookmarks[idx] = { ...db.bookmarks[idx], ...record };
+                showToast('Favorito atualizado!');
+            }
+        } else {
+            db.bookmarks.unshift({
+                id: 'bm_' + Date.now() + Math.random().toString(36).substr(2, 5),
+                createdAt: Date.now(),
+                accessCount: 0,
+                ...record
+            });
+            showToast('Favorito adicionado!');
+        }
+
+        saveToLocal();
+        closeBookmarkModal();
+        renderAll();
+    }
+
+    function openCategoryLink(bookmarkId, categoryName, fallbackUrl) {
+        registerBookmarkAccess(bookmarkId);
+        const bm = db.bookmarks.find(b => b.id === bookmarkId);
+        let targetUrl = fallbackUrl || '';
+        if (bm) {
+            const entries = getBookmarkCategoryEntries(bm);
+            const matched = entries.find(e => e.category.toLowerCase() === String(categoryName || '').toLowerCase());
+            if (matched && matched.url) {
+                targetUrl = matched.url;
+            } else if (entries[0] && entries[0].url) {
+                targetUrl = entries[0].url;
+            } else if (bm.url) {
+                targetUrl = bm.url;
+            }
+        }
+        if (targetUrl) {
+            window.open(targetUrl, '_blank', 'noopener');
+        }
+    }
+
+    // Override key functions to support multi-category + link + favicon + duplicate handling
+    getOrderedCategories = function() {
+        const catCounts = new Map();
+        db.bookmarks.forEach(b => {
+            getBookmarkAllCategoryNames(b).forEach(c => {
+                const clean = (c || '').trim();
+                if (clean) catCounts.set(clean, (catCounts.get(clean) || 0) + 1);
+            });
+        });
+
+        const customOrder = Array.isArray(db.settings?.categoryOrder) ? db.settings.categoryOrder : [];
+        const orderIndex = new Map(customOrder.map((name, idx) => [name.toLowerCase(), idx]));
+
+        return [...catCounts.entries()]
+            .sort((a, b) => {
+                const idxA = orderIndex.has(a[0].toLowerCase()) ? orderIndex.get(a[0].toLowerCase()) : Number.MAX_SAFE_INTEGER;
+                const idxB = orderIndex.has(b[0].toLowerCase()) ? orderIndex.get(b[0].toLowerCase()) : Number.MAX_SAFE_INTEGER;
+                if (idxA !== idxB) return idxA - idxB;
+                return a[0].localeCompare(b[0], 'pt-BR', { sensitivity: 'base' });
+            })
+            .map(([name, count]) => ({ name, count }));
+    };
+
+    renderCategories = function() {
+        const bar = document.getElementById('categoryBar');
+        const datalist = document.getElementById('categorySuggestions');
+        const orderedCats = getOrderedCategories();
+        const faviconMap = getCategoryFaviconMap();
+        const hiddenCatsSet = getHiddenCategoriesSet();
+
+        const visibleCats = orderedCats.filter(c => !hiddenCatsSet.has(c.name.toLowerCase()));
+        const visibleBookmarksTotal = db.bookmarks.filter(b => !isBookmarkHiddenBySettings(b)).length;
+
+        bar.innerHTML = '';
+        datalist.innerHTML = '';
+
+        const allCatPill = document.createElement('button');
+        allCatPill.className = `filter-pill ${selectedCategories.length === 0 ? 'active' : ''}`;
+        allCatPill.textContent = `Todas (${visibleBookmarksTotal})`;
+        allCatPill.onclick = () => toggleCategoryFilter('Todas');
+        bar.appendChild(allCatPill);
+
+        visibleCats.forEach(({ name: cat, count }) => {
+            const isSelected = selectedCategories.includes(cat);
+            const favUrl = faviconMap.get(cat.toLowerCase()) || '';
+
+            const pill = document.createElement('button');
+            pill.className = `filter-pill ${isSelected ? 'active' : ''}`;
+            pill.style.display = 'inline-flex';
+            pill.style.alignItems = 'center';
+            pill.style.gap = '6px';
+            if (favUrl) {
+                const img = document.createElement('img');
+                img.src = favUrl;
+                img.alt = '';
+                img.style.cssText = 'width:14px; height:14px; object-fit:contain; border-radius:2px;';
+                img.onerror = function() { this.style.display = 'none'; };
+                pill.appendChild(img);
+            }
+            pill.appendChild(document.createTextNode(`${isSelected ? '✓ ' : ''}${cat} (${count})`));
+            pill.onclick = () => toggleCategoryFilter(cat);
+            bar.appendChild(pill);
+        });
+
+        orderedCats.forEach(({ name: cat }) => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            datalist.appendChild(opt);
+        });
+    };
+
+    renderBookmarks = function() {
+        const grid = document.getElementById('bookmarksGrid');
+        const counterEl = document.getElementById('resultsCounter');
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        const isLocked = Boolean(db.settings?.editLocked);
+        const faviconMap = getCategoryFaviconMap();
+
+        const rawFiltered = db.bookmarks.filter(b => {
+            if (isBookmarkHiddenBySettings(b)) return false;
+
+            const tags = normalizeTags(b.tags);
+            const relLinks = normalizeRelatedLinks(b.relatedLinks);
+            const entries = getBookmarkCategoryEntries(b);
+            const catNames = getBookmarkAllCategoryNames(b);
+
+            const matchesCat = selectedCategories.length === 0 ||
+                selectedCategories.some(sc => catNames.some(cn => cn.toLowerCase() === sc.toLowerCase()));
+
+            const matchesTag = selectedTags.length === 0
+                ? true
+                : (tagMatchMode === 'AND'
+                    ? selectedTags.every(st => tags.includes(st))
+                    : selectedTags.some(st => tags.includes(st)));
+
+            const matchesSearch = !query ||
+                b.name.toLowerCase().includes(query) ||
+                catNames.some(cn => cn.toLowerCase().includes(query)) ||
+                entries.some(en => en.url.toLowerCase().includes(query)) ||
+                (b.url && b.url.toLowerCase().includes(query)) ||
+                tags.some(t => t.includes(query)) ||
+                relLinks.some(rl => (rl.label && rl.label.toLowerCase().includes(query)) || (rl.url && rl.url.toLowerCase().includes(query)));
+
+            return matchesCat && matchesTag && matchesSearch;
+        });
+
+        const filtered = sortBookmarksList(rawFiltered);
+
+        if (counterEl) {
+            counterEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'itens'}`;
+        }
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-muted);">
+                Nenhum favorito encontrado com os filtros atuais.
+            </div>`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map(b => {
+            const initial = b.name.charAt(0) || '?';
+            const views = typeof b.accessCount === 'number' ? b.accessCount : 0;
+            const entries = getBookmarkCategoryEntries(b);
+            const primaryUrl = (entries[0] && entries[0].url) ? entries[0].url : (b.url || '#');
+
+            const catBadgesHtml = entries.map(ent => {
+                const favSrc = ent.favicon || faviconMap.get(ent.category.toLowerCase()) || '';
+                const favImg = favSrc
+                    ? `<img src="${escapeHtml(favSrc)}" alt="" class="card-cat-favicon" onerror="this.style.display='none';">`
+                    : '';
+                return `<button type="button" class="card-cat-badge-btn" onclick="event.stopPropagation(); openCategoryLink('${b.id}', '${escapeHtml(ent.category)}', '${escapeHtml(ent.url)}')" title="Abrir link em ${escapeHtml(ent.category)}: ${escapeHtml(ent.url)}">
+                    ${favImg}
+                    <span>${escapeHtml(ent.category)}</span>
+                </button>`;
+            }).join('');
+
+            const viewsBadge = `<span class="card-views-badge" title="Total de acessos a este card">👁️ ${views}</span>`;
+            const tags = normalizeTags(b.tags);
+            const relLinks = normalizeRelatedLinks(b.relatedLinks);
+
+            const tagsOverlayHtml = tags.length
+                ? `<div class="card-overlay-tags">${tags.map(t => {
+                    const isAct = selectedTags.includes(t) ? 'active-tag' : '';
+                    return `<button type="button" class="overlay-tag-chip ${isAct}" onclick="event.stopPropagation(); selectTagFilter('${escapeHtml(t)}')" title="Filtrar por #${escapeHtml(t)}">#${escapeHtml(t)}</button>`;
+                }).join('')}</div>`
+                : '';
+
+            const relBtnOverlayHtml = relLinks.length > 0
+                ? `<button type="button" class="overlay-links-btn" onclick="event.stopPropagation(); openRelatedLinksModal('${b.id}')" title="Ver links relacionados de ${escapeHtml(b.name)}">
+                       🔗 Links (${relLinks.length})
+                   </button>`
+                : '';
+
+            const actionsOverlayHtml = isLocked ? '' : `
+                <div class="card-actions-overlay">
+                    <button type="button" class="icon-btn" onclick="event.stopPropagation(); openBookmarkModal('${b.id}')" title="Editar">✏️</button>
+                    <button type="button" class="icon-btn" onclick="event.stopPropagation(); deleteBookmark('${b.id}')" title="Excluir">🗑️</button>
+                </div>
+            `;
+
+            const mediaContent = b.image
+                ? `<img src="${escapeHtml(b.image)}" alt="${escapeHtml(b.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                   <div class="card-placeholder" style="display:none;">${escapeHtml(initial)}</div>`
+                : `<div class="card-placeholder">${escapeHtml(initial)}</div>`;
+
+            return `
+                <div class="card">
+                    <div class="card-media-box">
+                        <a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener" class="card-thumb" onclick="registerBookmarkAccess('${b.id}')" onauxclick="if(event.button === 1) registerBookmarkAccess('${b.id}')">
+                            ${mediaContent}
+                        </a>
+                        <div class="card-top-left-badges">
+                            ${catBadgesHtml}
+                            ${viewsBadge}
+                        </div>
+                        ${actionsOverlayHtml}
+                        <div class="card-bottom-overlay">
+                            ${tagsOverlayHtml}
+                            ${relBtnOverlayHtml}
+                        </div>
+                    </div>
+                    <div class="card-footer-title">
+                        <a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener" class="card-title" title="${escapeHtml(b.name)}" onclick="registerBookmarkAccess('${b.id}')" onauxclick="if(event.button === 1) registerBookmarkAccess('${b.id}')">
+                            ${escapeHtml(b.name)}
+                        </a>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    };
+
+    openBookmarkModal = function(id = null) {
+        if (id && db.settings?.editLocked) {
+            showToast('🔒 Edição bloqueada! Desbloqueie na engrenagem ⚙️ para editar.');
+            return;
+        }
+        const modal = document.getElementById('bookmarkModal');
+        const title = document.getElementById('modalTitle');
+        const relEditor = document.getElementById('relatedLinksEditor');
+        const catEditor = document.getElementById('categoriesEntriesEditor');
+        relEditor.innerHTML = '';
+        catEditor.innerHTML = '';
+
+        if (id) {
+            const bm = db.bookmarks.find(b => b.id === id);
+            if (!bm) return;
+            title.textContent = 'Editar Favorito';
+            document.getElementById('bmId').value = bm.id;
+            document.getElementById('bmName').value = bm.name;
+            document.getElementById('bmImage').value = bm.image || '';
+            document.getElementById('bmTags').value = normalizeTags(bm.tags).join(', ');
+            const entries = getBookmarkCategoryEntries(bm);
+            if (entries.length > 0) {
+                entries.forEach(ent => addCategoryEntryRow(ent));
+            } else {
+                addCategoryEntryRow({ category: bm.category || 'Geral', url: bm.url || '', favicon: bm.categoryFavicon || '' });
+            }
+            normalizeRelatedLinks(bm.relatedLinks).forEach(link => addRelatedLinkRow(link));
+        } else {
+            title.textContent = 'Adicionar Favorito';
+            document.getElementById('bookmarkForm').reset();
+            document.getElementById('bmId').value = '';
+            addCategoryEntryRow({ category: '', url: '', favicon: '' });
+        }
+        modal.classList.add('open');
+    };
+
+    saveBookmark = function(e) {
+        e.preventDefault();
+        const id = document.getElementById('bmId').value;
+        if (id && db.settings?.editLocked) {
+            showToast('🔒 Edição bloqueada! Desbloqueie na engrenagem ⚙️.');
+            return;
+        }
+        const name = document.getElementById('bmName').value.trim();
+        const image = document.getElementById('bmImage').value.trim();
+        const categoryEntries = collectCategoryEntriesFromForm();
+        const tags = normalizeTags(document.getElementById('bmTags').value);
+        const relatedLinks = collectRelatedLinksFromForm();
+
+        if (categoryEntries.length === 0) {
+            showToast('Informe pelo menos uma Categoria e Link.');
+            return;
+        }
+
+        const payload = {
+            id,
+            isEditing: Boolean(id),
+            name,
+            image,
+            categoryEntries,
+            tags,
+            relatedLinks
+        };
+
+        const duplicate = findDuplicateByName(name, id || null);
+        if (duplicate) {
+            openDuplicateNameModal({ ...payload, duplicateTargetId: duplicate.id });
+            return;
+        }
+
+        finalizeBookmarkSave(payload);
+    };
+
     function renderAll() {
+        updateHiddenStatusPill();
         renderCategories();
         renderTagsFilter();
         renderBookmarks();
