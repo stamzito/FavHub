@@ -507,11 +507,48 @@
             background-color: rgba(242, 97, 184, 0.14);
             color: var(--accent);
             border: 1px solid rgba(242, 97, 184, 0.45);
-            cursor: pointer;
+            user-select: none;
         }
 
         .hidden-status-pill.visible {
             display: inline-flex;
+        }
+
+        .privacy-btn.active {
+            background-color: #f59e0b;
+            color: #141113;
+            border-color: #f59e0b;
+        }
+
+        .privacy-blur-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 950;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(26px) saturate(0.7);
+            -webkit-backdrop-filter: blur(26px) saturate(0.7);
+            background-color: rgba(14, 11, 14, 0.55);
+            cursor: pointer;
+        }
+
+        .privacy-blur-backdrop.active {
+            display: flex;
+        }
+
+        .privacy-blur-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px 26px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            max-width: 340px;
         }
 
         .reorder-move-btn:disabled {
@@ -1257,11 +1294,12 @@
             <span class="lock-status-pill" id="lockStatusPill" title="Edição e exclusão de cards estão bloqueadas no menu de engrenagem">
                 🔒 Edição bloqueada
             </span>
-            <button type="button" class="hidden-status-pill" id="hiddenStatusPill" onclick="openOrderModal('categories')" title="Há categorias ou tags ocultas. Clique para gerenciar.">
+            <span class="hidden-status-pill" id="hiddenStatusPill" title="Há categorias ou tags ocultas">
                 🙈 Ocultos ativos
-            </button>
+            </span>
 
             <button class="btn-primary" id="newBookmarkHeaderBtn" onclick="openBookmarkModal()">+ Novo Favorito</button>
+            <button type="button" class="privacy-btn" id="privacyBlurBtn" onclick="togglePrivacyBlur()" title="Ocultar tela com blur de segurança">🛡️ Segurança</button>
 
             <input type="file" id="firefoxHtmlFile" accept=".html,.htm" style="display:none" onchange="importFirefoxHTML(event)">
             <input type="file" id="jsonImportFile" accept=".json" style="display:none" onchange="openJsonSelectorFromFile(event)">
@@ -1534,6 +1572,17 @@
     </div>
 </div>
 
+<div class="privacy-blur-backdrop" id="privacyBlurBackdrop" onclick="togglePrivacyBlur(false)">
+    <div class="privacy-blur-card" onclick="event.stopPropagation()">
+        <div style="font-size: 28px;">🛡️</div>
+        <div style="font-size: 16px; font-weight: 800;">Modo de segurança ativado</div>
+        <p style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">
+            A tela está desfocada para proteger o conteúdo. Clique abaixo para voltar ao normal.
+        </p>
+        <button type="button" class="btn-primary" onclick="togglePrivacyBlur(false)">🔓 Remover blur</button>
+    </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1761,6 +1810,19 @@
         return false;
     }
 
+    let privacyBlurEnabled = false;
+
+    function togglePrivacyBlur(forceState = null) {
+        privacyBlurEnabled = typeof forceState === 'boolean' ? forceState : !privacyBlurEnabled;
+        const backdrop = document.getElementById('privacyBlurBackdrop');
+        const btn = document.getElementById('privacyBlurBtn');
+        if (backdrop) backdrop.classList.toggle('active', privacyBlurEnabled);
+        if (btn) {
+            btn.classList.toggle('active', privacyBlurEnabled);
+            btn.textContent = privacyBlurEnabled ? '🔓 Blur ativo' : '🛡️ Segurança';
+        }
+    }
+
     function updateHiddenStatusPill() {
         const pill = document.getElementById('hiddenStatusPill');
         if (!pill) return;
@@ -1770,7 +1832,6 @@
         if (totalHidden > 0) {
             pill.classList.add('visible');
             pill.textContent = `🙈 ${totalHidden} ${totalHidden === 1 ? 'oculto' : 'ocultos'}`;
-            pill.onclick = () => openOrderModal(hiddenCatsCount > 0 ? 'categories' : 'tags');
         } else {
             pill.classList.remove('visible');
         }
