@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Organizador de Favoritos & Modelos</title>
+     <link rel="icon" href="./favicon.png" type="image/png">
     <style>
         :root {
             --bg-main: #f4f2f3;
@@ -146,6 +147,160 @@
             color: #ff4d4d;
         }
 
+        /* Menu dropdown da engrenagem */
+        .settings-dropdown-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .settings-gear-btn {
+            padding: 8px 12px;
+            font-size: 15px;
+            position: relative;
+        }
+
+        .settings-gear-btn.locked-indicator {
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+
+        .settings-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            min-width: 255px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 8px;
+            z-index: 300;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .settings-dropdown-menu.open {
+            display: flex;
+        }
+
+        .dropdown-item-btn {
+            width: 100%;
+            justify-content: flex-start;
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: left;
+        }
+
+        .dropdown-item-btn:hover {
+            background-color: var(--bg-input);
+            border-color: var(--border-color);
+            color: var(--accent);
+        }
+
+        .dropdown-item-btn.danger-item:hover {
+            color: #ff4d4d;
+            border-color: rgba(255, 77, 77, 0.35);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 4px 0;
+        }
+
+        /* Chave seletora (Toggle Switch) */
+        .dropdown-switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            user-select: none;
+            transition: background-color 0.15s;
+        }
+
+        .dropdown-switch-row:hover {
+            background-color: var(--bg-input);
+        }
+
+        .switch-control {
+            position: relative;
+            display: inline-block;
+            width: 38px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .switch-control input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #554c52;
+            transition: 0.2s;
+            border-radius: 999px;
+        }
+
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #fff;
+            transition: 0.2s;
+            border-radius: 50%;
+        }
+
+        .switch-control input:checked + .switch-slider {
+            background-color: var(--accent);
+        }
+
+        .switch-control input:checked + .switch-slider:before {
+            transform: translateX(18px);
+        }
+
+        /* Banner sutil quando bloqueado */
+        .lock-status-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background-color: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+
+        body.edit-locked .lock-status-pill {
+            display: inline-flex;
+        }
+
+        /* Quando bloqueado, oculta botões de edição/exclusão dos cards na página principal */
+        body.edit-locked .card-actions-overlay,
+        body.edit-locked #relModalEditBtn {
+            display: none !important;
+        }
+
         .main-layout {
             display: flex;
             flex: 1;
@@ -173,6 +328,7 @@
             margin-bottom: 7px;
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 8px;
         }
 
@@ -205,6 +361,23 @@
             border-color: var(--accent-hover);
         }
 
+        .tag-mode-toggle {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-input);
+            color: var(--text-primary);
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: none;
+        }
+
+        .tag-mode-toggle:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
         .clear-filter-link {
             background: none;
             border: none;
@@ -212,6 +385,101 @@
             font-size: 12px;
             padding: 2px 6px;
             text-decoration: underline;
+        }
+
+        /* Lista ordenável de categorias e tags no modal */
+        .reorder-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 52vh;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .reorder-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: grab;
+            user-select: none;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .reorder-item:active {
+            cursor: grabbing;
+        }
+
+        .reorder-item.dragging {
+            opacity: 0.45;
+            border-color: var(--accent);
+        }
+
+        .reorder-item.drag-over {
+            border-color: var(--accent);
+            background-color: var(--tag-bg);
+        }
+
+        .reorder-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .reorder-pos-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 24px;
+            padding: 0 6px;
+            border-radius: 6px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .reorder-item-name {
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .reorder-item-count {
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .reorder-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .reorder-move-btn {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+            background-color: var(--bg-card);
+        }
+
+        .reorder-move-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
         }
 
         .sort-controls-row {
@@ -330,10 +598,19 @@
             background: linear-gradient(135deg, var(--bg-input) 0%, var(--bg-card) 100%);
         }
 
-        .card-badge {
+        .card-top-left-badges {
             position: absolute;
             top: 10px;
             left: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .card-badge {
             background-color: rgba(25, 20, 24, 0.78);
             color: var(--accent);
             border: 1px solid rgba(242, 97, 184, 0.75);
@@ -344,7 +621,20 @@
             text-transform: uppercase;
             letter-spacing: 0.4px;
             backdrop-filter: blur(5px);
-            z-index: 2;
+        }
+
+        .card-views-badge {
+            background-color: rgba(25, 20, 24, 0.78);
+            color: #f5f3f4;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 7px;
+            backdrop-filter: blur(5px);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .card-actions-overlay {
@@ -837,27 +1127,62 @@
         </div>
 
         <div class="header-actions">
-            <button class="btn-primary" onclick="openBookmarkModal()">+ Novo Favorito</button>
-            
-            <button onclick="document.getElementById('firefoxHtmlFile').click()" title="Importar arquivo bookmarks.html exportado do Firefox">
-                🦊 HTML Firefox
-            </button>
-            <input type="file" id="firefoxHtmlFile" accept=".html,.htm" style="display:none" onchange="importFirefoxHTML(event)">
+            <span class="lock-status-pill" id="lockStatusPill" title="Edição e exclusão de cards estão bloqueadas no menu de engrenagem">
+                🔒 Edição bloqueada
+            </span>
 
-            <button onclick="document.getElementById('jsonImportFile').click()" title="Importar JSON do Firefox ou backup FavHub com seleção de pastas/itens">
-                📥 Importar JSON
-            </button>
+            <button class="btn-primary" id="newBookmarkHeaderBtn" onclick="openBookmarkModal()">+ Novo Favorito</button>
+
+            <input type="file" id="firefoxHtmlFile" accept=".html,.htm" style="display:none" onchange="importFirefoxHTML(event)">
             <input type="file" id="jsonImportFile" accept=".json" style="display:none" onchange="openJsonSelectorFromFile(event)">
 
-            <button onclick="exportDatabase()" title="Baixar backup completo em JSON (favoritos, configurações, imagens, vídeos, nomes, tags e modelos)">
-                💾 Salvar .JSON
-            </button>
+            <div class="settings-dropdown-wrapper" id="settingsDropdownWrapper">
+                <button type="button" class="settings-gear-btn" id="settingsGearBtn" onclick="toggleSettingsMenu(event)" title="Menu de opções e configurações">
+                    ⚙️
+                </button>
+                <div class="settings-dropdown-menu" id="settingsDropdownMenu" onclick="event.stopPropagation()">
+                    <label class="dropdown-switch-row" title="Quando ativado, bloqueia editar, alterar ou deletar cards na página principal">
+                        <span>🔒 Bloquear edição</span>
+                        <span class="switch-control">
+                            <input type="checkbox" id="editLockToggle" onchange="toggleEditLock(this.checked)">
+                            <span class="switch-slider"></span>
+                        </span>
+                    </label>
 
-            <button class="btn-danger" onclick="clearAllBookmarks()" title="Apagar todos os favoritos salvos">
-                🧹 Limpar Favoritos
-            </button>
+                    <div class="dropdown-divider"></div>
 
-            <button onclick="toggleTheme()" title="Alternar Tema Escuro/Claro">🌓</button>
+                    <button type="button" class="dropdown-item-btn" onclick="closeSettingsMenu(); openOrderModal('categories')">
+                        ↕️ Organizar Categorias
+                    </button>
+                    <button type="button" class="dropdown-item-btn" onclick="closeSettingsMenu(); openOrderModal('tags')">
+                        🏷️ Organizar Tags
+                    </button>
+                    <button type="button" class="dropdown-item-btn" onclick="closeSettingsMenu(); document.getElementById('sortOrderSelect').value='views_desc'; changeSortOrder('views_desc')">
+                        👁️ Ordenar por Mais Acessados
+                    </button>
+
+                    <div class="dropdown-divider"></div>
+
+                    <button type="button" class="dropdown-item-btn" onclick="closeSettingsMenu(); document.getElementById('firefoxHtmlFile').click()">
+                        🦊 HTML Firefox
+                    </button>
+                    <button type="button" class="dropdown-item-btn" onclick="closeSettingsMenu(); document.getElementById('jsonImportFile').click()">
+                        📥 Importar JSON
+                    </button>
+                    <button type="button" class="dropdown-item-btn" onclick="closeSettingsMenu(); exportDatabase()">
+                        💾 Salvar .JSON
+                    </button>
+                    <button type="button" class="dropdown-item-btn danger-item" onclick="closeSettingsMenu(); clearAllBookmarks()">
+                        🧹 Limpar Favoritos
+                    </button>
+
+                    <div class="dropdown-divider"></div>
+
+                    <button type="button" class="dropdown-item-btn" onclick="toggleTheme()">
+                        🌓 Alternar Tema
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </header>
@@ -873,7 +1198,12 @@
         </div>
 
         <div class="filter-section">
-            <div class="filter-label">Filtrar por Tag</div>
+            <div class="filter-label">
+                Filtrar por Tag
+                <button type="button" class="tag-mode-toggle" id="tagMatchModeBtn" onclick="toggleTagMatchMode()" title="Alternar entre exigir TODAS as tags selecionadas (E) ou QUALQUER uma delas (OU)">
+                    Modo tags: E (todas)
+                </button>
+            </div>
             <div class="filter-bar" id="tagBar"></div>
         </div>
 
@@ -883,6 +1213,8 @@
                 <select id="sortOrderSelect" class="sort-select" onchange="changeSortOrder(this.value)">
                     <option value="recent">Data de adicionado (Mais recentes)</option>
                     <option value="oldest">Data de adicionado (Mais antigos)</option>
+                    <option value="views_desc">Acessos (Mais acessados)</option>
+                    <option value="views_asc">Acessos (Menos acessados)</option>
                     <option value="alpha_asc">Ordem alfabética (A → Z)</option>
                     <option value="alpha_desc">Ordem alfabética (Z → A)</option>
                     <option value="links_desc">Quantidade de links (Maior → Menor)</option>
@@ -968,6 +1300,28 @@
     </div>
 </div>
 
+<!-- Modal Reorganizar Ordem de Categorias ou Tags -->
+<div class="modal-backdrop" id="orderModal" onclick="if(event.target === this) closeOrderModal()">
+    <div class="modal">
+        <h3 id="orderModalTitle">Reorganizar Ordem</h3>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+            Arraste os itens ou use as setas <b>▲ / ▼</b> para definir quem aparece em 1º, 2º, 3º...
+        </p>
+
+        <div class="import-toolbar">
+            <button type="button" onclick="sortOrderModalItems('alpha')">Ordenar A → Z</button>
+            <button type="button" onclick="sortOrderModalItems('count')">Ordenar por Quantidade</button>
+        </div>
+
+        <div class="reorder-list" id="reorderListContainer"></div>
+
+        <div class="modal-footer">
+            <button type="button" onclick="closeOrderModal()">Cancelar</button>
+            <button type="button" class="btn-primary" onclick="saveOrderModal()">Salvar Ordem</button>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Visualizar Links Relacionados do Card -->
 <div class="modal-backdrop" id="relatedLinksModal" onclick="if(event.target === this) closeRelatedLinksModal()">
     <div class="modal">
@@ -1024,19 +1378,61 @@
         models: [],
         settings: {
             darkTheme: true,
-            sortOrder: 'recent'
+            sortOrder: 'recent',
+            editLocked: false,
+            categoryOrder: [],
+            tagOrder: []
         }
     };
-    let activeCategory = 'Todas';
-    let activeTag = 'Todas';
+    let selectedCategories = [];
+    let selectedTags = [];
+    let tagMatchMode = 'AND'; // 'AND' = todas as tags selecionadas; 'OR' = qualquer tag selecionada
     let pendingImportItems = [];
     let randomOrderMap = new Map();
+    let currentOrderModalType = 'categories';
+    let workingOrderItems = [];
+    let draggedReorderIndex = null;
 
     function applyThemeState(isDark) {
         const dark = Boolean(isDark);
         document.documentElement.classList.toggle('theme-dark', dark);
         db.settings = { ...(db.settings || {}), darkTheme: dark };
     }
+
+    function applyEditLockState(isLocked) {
+        const locked = Boolean(isLocked);
+        db.settings = { ...(db.settings || {}), editLocked: locked };
+        document.body.classList.toggle('edit-locked', locked);
+        const toggleEl = document.getElementById('editLockToggle');
+        if (toggleEl) toggleEl.checked = locked;
+        const gearBtn = document.getElementById('settingsGearBtn');
+        if (gearBtn) gearBtn.classList.toggle('locked-indicator', locked);
+    }
+
+    function toggleEditLock(checked) {
+        applyEditLockState(checked);
+        saveToLocal();
+        renderBookmarks();
+        showToast(checked ? '🔒 Edição e exclusão bloqueadas.' : '🔓 Edição desbloqueada.');
+    }
+
+    function toggleSettingsMenu(event) {
+        event.stopPropagation();
+        const menu = document.getElementById('settingsDropdownMenu');
+        menu.classList.toggle('open');
+    }
+
+    function closeSettingsMenu() {
+        const menu = document.getElementById('settingsDropdownMenu');
+        if (menu) menu.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('settingsDropdownWrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+            closeSettingsMenu();
+        }
+    });
 
     function normalizeRelatedLinks(rawList) {
         if (!Array.isArray(rawList)) return [];
@@ -1067,10 +1463,10 @@
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
-                const totalLoaded = Array.isArray(parsed.bookmarks) ? parsed.bookmarks.length : 0;
                 db.bookmarks = Array.isArray(parsed.bookmarks) ? parsed.bookmarks.map((b, i) => ({
                     ...b,
                     createdAt: typeof b.createdAt === 'number' ? b.createdAt : (Date.now() - i * 1000),
+                    accessCount: typeof b.accessCount === 'number' && b.accessCount >= 0 ? b.accessCount : 0,
                     tags: Array.isArray(b.tags) ? b.tags : normalizeTags(b.tags || ''),
                     relatedLinks: normalizeRelatedLinks(b.relatedLinks)
                 })) : [];
@@ -1081,6 +1477,9 @@
                 applyThemeState(isDark);
                 const savedSort = parsed.settings && parsed.settings.sortOrder ? parsed.settings.sortOrder : 'recent';
                 db.settings.sortOrder = savedSort;
+                db.settings.categoryOrder = Array.isArray(parsed.settings?.categoryOrder) ? parsed.settings.categoryOrder : [];
+                db.settings.tagOrder = Array.isArray(parsed.settings?.tagOrder) ? parsed.settings.tagOrder : [];
+                applyEditLockState(Boolean(parsed.settings?.editLocked));
                 const sortEl = document.getElementById('sortOrderSelect');
                 if (sortEl) sortEl.value = savedSort;
                 updateShuffleButtonVisibility();
@@ -1117,40 +1516,214 @@
         return [...new Set(clean)];
     }
 
-    // --- FILTROS (CATEGORIAS E TAGS) ---
+    // --- ORDENAÇÃO CUSTOMIZADA DE CATEGORIAS E TAGS ---
+    function getOrderedCategories() {
+        const catCounts = new Map();
+        db.bookmarks.forEach(b => {
+            const c = (b.category || '').trim();
+            if (c) catCounts.set(c, (catCounts.get(c) || 0) + 1);
+        });
+
+        const customOrder = Array.isArray(db.settings?.categoryOrder) ? db.settings.categoryOrder : [];
+        const orderIndex = new Map(customOrder.map((name, idx) => [name.toLowerCase(), idx]));
+
+        return [...catCounts.entries()]
+            .sort((a, b) => {
+                const idxA = orderIndex.has(a[0].toLowerCase()) ? orderIndex.get(a[0].toLowerCase()) : Number.MAX_SAFE_INTEGER;
+                const idxB = orderIndex.has(b[0].toLowerCase()) ? orderIndex.get(b[0].toLowerCase()) : Number.MAX_SAFE_INTEGER;
+                if (idxA !== idxB) return idxA - idxB;
+                return a[0].localeCompare(b[0], 'pt-BR', { sensitivity: 'base' });
+            })
+            .map(([name, count]) => ({ name, count }));
+    }
+
+    function getOrderedTags() {
+        const tagCounts = new Map();
+        db.bookmarks.forEach(b => {
+            normalizeTags(b.tags).forEach(tag => {
+                tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+            });
+        });
+
+        const customOrder = Array.isArray(db.settings?.tagOrder) ? db.settings.tagOrder : [];
+        const orderIndex = new Map(customOrder.map((name, idx) => [name.toLowerCase(), idx]));
+
+        return [...tagCounts.entries()]
+            .sort((a, b) => {
+                const idxA = orderIndex.has(a[0].toLowerCase()) ? orderIndex.get(a[0].toLowerCase()) : Number.MAX_SAFE_INTEGER;
+                const idxB = orderIndex.has(b[0].toLowerCase()) ? orderIndex.get(b[0].toLowerCase()) : Number.MAX_SAFE_INTEGER;
+                if (idxA !== idxB) return idxA - idxB;
+                return a[0].localeCompare(b[0], 'pt-BR', { sensitivity: 'base' });
+            })
+            .map(([name, count]) => ({ name, count }));
+    }
+
+    function openOrderModal(type) {
+        currentOrderModalType = type;
+        const titleEl = document.getElementById('orderModalTitle');
+        if (type === 'categories') {
+            titleEl.textContent = '↕️ Reorganizar Categorias';
+            workingOrderItems = getOrderedCategories();
+        } else {
+            titleEl.textContent = '🏷️ Reorganizar Tags';
+            workingOrderItems = getOrderedTags();
+        }
+        renderOrderModalList();
+        document.getElementById('orderModal').classList.add('open');
+    }
+
+    function closeOrderModal() {
+        document.getElementById('orderModal').classList.remove('open');
+        workingOrderItems = [];
+    }
+
+    function renderOrderModalList() {
+        const container = document.getElementById('reorderListContainer');
+        if (workingOrderItems.length === 0) {
+            container.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; padding:24px 0;">
+                Nenhum item disponível para reorganizar ainda.
+            </p>`;
+            return;
+        }
+
+        const prefix = currentOrderModalType === 'tags' ? '#' : '';
+        container.innerHTML = workingOrderItems.map((item, idx) => `
+            <div class="reorder-item"
+                 draggable="true"
+                 ondragstart="handleReorderDragStart(event, ${idx})"
+                 ondragover="handleReorderDragOver(event)"
+                 ondragleave="handleReorderDragLeave(event)"
+                 ondrop="handleReorderDrop(event, ${idx})"
+                 ondragend="handleReorderDragEnd(event)">
+                <div class="reorder-item-left">
+                    <span class="reorder-pos-badge">${idx + 1}º</span>
+                    <span class="reorder-item-name" title="${escapeHtml(prefix + item.name)}">${escapeHtml(prefix + item.name)}</span>
+                    <span class="reorder-item-count">(${item.count})</span>
+                </div>
+                <div class="reorder-item-controls">
+                    <button type="button" class="reorder-move-btn" onclick="moveOrderItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir posição">▲</button>
+                    <button type="button" class="reorder-move-btn" onclick="moveOrderItem(${idx}, 1)" ${idx === workingOrderItems.length - 1 ? 'disabled' : ''} title="Descer posição">▼</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function moveOrderItem(index, delta) {
+        const targetIdx = index + delta;
+        if (targetIdx < 0 || targetIdx >= workingOrderItems.length) return;
+        const [moved] = workingOrderItems.splice(index, 1);
+        workingOrderItems.splice(targetIdx, 0, moved);
+        renderOrderModalList();
+    }
+
+    function sortOrderModalItems(mode) {
+        if (mode === 'alpha') {
+            workingOrderItems.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }));
+        } else if (mode === 'count') {
+            workingOrderItems.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }));
+        }
+        renderOrderModalList();
+    }
+
+    function handleReorderDragStart(e, index) {
+        draggedReorderIndex = index;
+        e.currentTarget.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleReorderDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleReorderDragLeave(e) {
+        e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleReorderDrop(e, dropIndex) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('drag-over');
+        if (draggedReorderIndex === null || draggedReorderIndex === dropIndex) return;
+        const [moved] = workingOrderItems.splice(draggedReorderIndex, 1);
+        workingOrderItems.splice(dropIndex, 0, moved);
+        draggedReorderIndex = null;
+        renderOrderModalList();
+    }
+
+    function handleReorderDragEnd(e) {
+        e.currentTarget.classList.remove('dragging');
+        draggedReorderIndex = null;
+    }
+
+    function saveOrderModal() {
+        const orderedNames = workingOrderItems.map(i => i.name);
+        if (currentOrderModalType === 'categories') {
+            db.settings.categoryOrder = orderedNames;
+            renderCategories();
+            showToast('Ordem das categorias salva!');
+        } else {
+            db.settings.tagOrder = orderedNames;
+            renderTagsFilter();
+            showToast('Ordem das tags salva!');
+        }
+        saveToLocal();
+        closeOrderModal();
+    }
+
+    // --- FILTROS (CATEGORIAS E TAGS MÚLTIPLAS) ---
+    function toggleCategoryFilter(cat) {
+        if (cat === 'Todas') {
+            selectedCategories = [];
+        } else {
+            const idx = selectedCategories.indexOf(cat);
+            if (idx !== -1) {
+                selectedCategories.splice(idx, 1);
+            } else {
+                selectedCategories.push(cat);
+            }
+        }
+        renderAll();
+    }
+
+    function toggleTagMatchMode() {
+        tagMatchMode = tagMatchMode === 'AND' ? 'OR' : 'AND';
+        updateTagMatchModeButton();
+        renderBookmarks();
+    }
+
+    function updateTagMatchModeButton() {
+        const btn = document.getElementById('tagMatchModeBtn');
+        if (!btn) return;
+        btn.textContent = tagMatchMode === 'AND' ? 'Modo tags: E (todas)' : 'Modo tags: OU (qualquer)';
+    }
+
     function renderCategories() {
         const bar = document.getElementById('categoryBar');
         const datalist = document.getElementById('categorySuggestions');
-        
-        const cats = new Set(['Todas']);
-        db.bookmarks.forEach(b => {
-            if (b.category && b.category.trim() !== '') {
-                cats.add(b.category.trim());
-            }
-        });
+        const orderedCats = getOrderedCategories();
 
         bar.innerHTML = '';
         datalist.innerHTML = '';
 
-        cats.forEach(cat => {
-            const count = cat === 'Todas' 
-                ? db.bookmarks.length 
-                : db.bookmarks.filter(b => (b.category || 'Geral') === cat).length;
+        const allCatPill = document.createElement('button');
+        allCatPill.className = `filter-pill ${selectedCategories.length === 0 ? 'active' : ''}`;
+        allCatPill.textContent = `Todas (${db.bookmarks.length})`;
+        allCatPill.onclick = () => toggleCategoryFilter('Todas');
+        bar.appendChild(allCatPill);
+
+        orderedCats.forEach(({ name: cat, count }) => {
+            const isSelected = selectedCategories.includes(cat);
 
             const pill = document.createElement('button');
-            pill.className = `filter-pill ${activeCategory === cat ? 'active' : ''}`;
-            pill.textContent = `${cat} (${count})`;
-            pill.onclick = () => {
-                activeCategory = cat;
-                renderAll();
-            };
+            pill.className = `filter-pill ${isSelected ? 'active' : ''}`;
+            pill.textContent = `${isSelected ? '✓ ' : ''}${cat} (${count})`;
+            pill.onclick = () => toggleCategoryFilter(cat);
             bar.appendChild(pill);
 
-            if (cat !== 'Todas') {
-                const opt = document.createElement('option');
-                opt.value = cat;
-                datalist.appendChild(opt);
-            }
+            const opt = document.createElement('option');
+            opt.value = cat;
+            datalist.appendChild(opt);
         });
     }
 
@@ -1159,39 +1732,30 @@
         const datalist = document.getElementById('tagSuggestions');
         const clearBtn = document.getElementById('clearAllFiltersBtn');
 
-        clearBtn.style.display = (activeCategory !== 'Todas' || activeTag !== 'Todas') ? 'inline-block' : 'none';
+        clearBtn.style.display = (selectedCategories.length > 0 || selectedTags.length > 0) ? 'inline-block' : 'none';
+        updateTagMatchModeButton();
 
-        const tagCounts = new Map();
-        db.bookmarks.forEach(b => {
-            normalizeTags(b.tags).forEach(tag => {
-                tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-            });
-        });
-
-        const sortedTags = [...tagCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+        const sortedTags = getOrderedTags();
 
         bar.innerHTML = '';
         datalist.innerHTML = '';
 
         const allPill = document.createElement('button');
-        allPill.className = `filter-pill tag-pill ${activeTag === 'Todas' ? 'active' : ''}`;
+        allPill.className = `filter-pill tag-pill ${selectedTags.length === 0 ? 'active' : ''}`;
         allPill.textContent = `Todas (${sortedTags.length})`;
         allPill.onclick = () => {
-            activeTag = 'Todas';
+            selectedTags = [];
             renderBookmarks();
             renderTagsFilter();
         };
         bar.appendChild(allPill);
 
-        sortedTags.forEach(([tag, count]) => {
+        sortedTags.forEach(({ name: tag, count }) => {
+            const isSelected = selectedTags.includes(tag);
             const pill = document.createElement('button');
-            pill.className = `filter-pill tag-pill ${activeTag === tag ? 'active' : ''}`;
-            pill.textContent = `#${tag} (${count})`;
-            pill.onclick = () => {
-                activeTag = activeTag === tag ? 'Todas' : tag;
-                renderBookmarks();
-                renderTagsFilter();
-            };
+            pill.className = `filter-pill tag-pill ${isSelected ? 'active' : ''}`;
+            pill.textContent = `${isSelected ? '✓ ' : ''}#${tag} (${count})`;
+            pill.onclick = () => selectTagFilter(tag);
             bar.appendChild(pill);
 
             const opt = document.createElement('option');
@@ -1201,14 +1765,19 @@
     }
 
     function selectTagFilter(tag) {
-        activeTag = activeTag === tag ? 'Todas' : tag;
+        const idx = selectedTags.indexOf(tag);
+        if (idx !== -1) {
+            selectedTags.splice(idx, 1);
+        } else {
+            selectedTags.push(tag);
+        }
         renderBookmarks();
         renderTagsFilter();
     }
 
     function clearAllFilters() {
-        activeCategory = 'Todas';
-        activeTag = 'Todas';
+        selectedCategories = [];
+        selectedTags = [];
         document.getElementById('searchInput').value = '';
         renderAll();
     }
@@ -1267,6 +1836,16 @@
                 const diff = normalizeRelatedLinks(a.relatedLinks).length - normalizeRelatedLinks(b.relatedLinks).length;
                 return diff !== 0 ? diff : (b.createdAt || 0) - (a.createdAt || 0);
             });
+        } else if (mode === 'views_desc') {
+            copy.sort((a, b) => {
+                const diff = (b.accessCount || 0) - (a.accessCount || 0);
+                return diff !== 0 ? diff : (b.createdAt || 0) - (a.createdAt || 0);
+            });
+        } else if (mode === 'views_asc') {
+            copy.sort((a, b) => {
+                const diff = (a.accessCount || 0) - (b.accessCount || 0);
+                return diff !== 0 ? diff : (b.createdAt || 0) - (a.createdAt || 0);
+            });
         } else if (mode === 'random') {
             ensureRandomKeys();
             copy.sort((a, b) => (randomOrderMap.get(a.id) || 0) - (randomOrderMap.get(b.id) || 0));
@@ -1280,12 +1859,17 @@
         const grid = document.getElementById('bookmarksGrid');
         const counterEl = document.getElementById('resultsCounter');
         const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        const isLocked = Boolean(db.settings?.editLocked);
 
         const rawFiltered = db.bookmarks.filter(b => {
             const tags = normalizeTags(b.tags);
             const relLinks = normalizeRelatedLinks(b.relatedLinks);
-            const matchesCat = activeCategory === 'Todas' || (b.category || 'Geral') === activeCategory;
-            const matchesTag = activeTag === 'Todas' || tags.includes(activeTag);
+            const matchesCat = selectedCategories.length === 0 || selectedCategories.includes(b.category || 'Geral');
+            const matchesTag = selectedTags.length === 0
+                ? true
+                : (tagMatchMode === 'AND'
+                    ? selectedTags.every(st => tags.includes(st))
+                    : selectedTags.some(st => tags.includes(st)));
             const matchesSearch = !query ||
                 b.name.toLowerCase().includes(query) || 
                 (b.category && b.category.toLowerCase().includes(query)) ||
@@ -1310,13 +1894,15 @@
 
         grid.innerHTML = filtered.map(b => {
             const initial = b.name.charAt(0) || '?';
+            const views = typeof b.accessCount === 'number' ? b.accessCount : 0;
             const catLabel = b.category ? `<span class="card-badge">${escapeHtml(b.category)}</span>` : '';
+            const viewsBadge = `<span class="card-views-badge" title="Total de acessos a este card">👁️ ${views}</span>`;
             const tags = normalizeTags(b.tags);
             const relLinks = normalizeRelatedLinks(b.relatedLinks);
 
             const tagsOverlayHtml = tags.length
                 ? `<div class="card-overlay-tags">${tags.map(t => {
-                    const isAct = activeTag === t ? 'active-tag' : '';
+                    const isAct = selectedTags.includes(t) ? 'active-tag' : '';
                     return `<button type="button" class="overlay-tag-chip ${isAct}" onclick="event.stopPropagation(); selectTagFilter('${escapeHtml(t)}')" title="Filtrar por #${escapeHtml(t)}">#${escapeHtml(t)}</button>`;
                 }).join('')}</div>`
                 : '';
@@ -1327,6 +1913,13 @@
                    </button>`
                 : '';
 
+            const actionsOverlayHtml = isLocked ? '' : `
+                <div class="card-actions-overlay">
+                    <button type="button" class="icon-btn" onclick="event.stopPropagation(); openBookmarkModal('${b.id}')" title="Editar">✏️</button>
+                    <button type="button" class="icon-btn" onclick="event.stopPropagation(); deleteBookmark('${b.id}')" title="Excluir">🗑️</button>
+                </div>
+            `;
+
             const mediaContent = b.image 
                 ? `<img src="${escapeHtml(b.image)}" alt="${escapeHtml(b.name)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                    <div class="card-placeholder" style="display:none;">${escapeHtml(initial)}</div>`
@@ -1335,21 +1928,21 @@
             return `
                 <div class="card">
                     <div class="card-media-box">
-                        <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener" class="card-thumb">
+                        <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener" class="card-thumb" onclick="registerBookmarkAccess('${b.id}')" onauxclick="if(event.button === 1) registerBookmarkAccess('${b.id}')">
                             ${mediaContent}
                         </a>
-                        ${catLabel}
-                        <div class="card-actions-overlay">
-                            <button type="button" class="icon-btn" onclick="event.stopPropagation(); openBookmarkModal('${b.id}')" title="Editar">✏️</button>
-                            <button type="button" class="icon-btn" onclick="event.stopPropagation(); deleteBookmark('${b.id}')" title="Excluir">🗑️</button>
+                        <div class="card-top-left-badges">
+                            ${catLabel}
+                            ${viewsBadge}
                         </div>
+                        ${actionsOverlayHtml}
                         <div class="card-bottom-overlay">
                             ${tagsOverlayHtml}
                             ${relBtnOverlayHtml}
                         </div>
                     </div>
                     <div class="card-footer-title">
-                        <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener" class="card-title" title="${escapeHtml(b.name)}">
+                        <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener" class="card-title" title="${escapeHtml(b.name)}" onclick="registerBookmarkAccess('${b.id}')" onauxclick="if(event.button === 1) registerBookmarkAccess('${b.id}')">
                             ${escapeHtml(b.name)}
                         </a>
                     </div>
@@ -1394,14 +1987,28 @@
         return result;
     }
 
+    function registerBookmarkAccess(bookmarkId) {
+        const idx = db.bookmarks.findIndex(b => b.id === bookmarkId);
+        if (idx === -1) return;
+        db.bookmarks[idx].accessCount = (db.bookmarks[idx].accessCount || 0) + 1;
+        saveToLocal();
+        renderBookmarks();
+    }
+
     function openRelatedLinksModal(bookmarkId) {
         const bm = db.bookmarks.find(b => b.id === bookmarkId);
         if (!bm) return;
+        registerBookmarkAccess(bookmarkId);
         const links = normalizeRelatedLinks(bm.relatedLinks);
 
         document.getElementById('relModalTitle').textContent = `Links de: ${bm.name}`;
         const editBtn = document.getElementById('relModalEditBtn');
+        editBtn.style.display = db.settings?.editLocked ? 'none' : 'inline-flex';
         editBtn.onclick = () => {
+            if (db.settings?.editLocked) {
+                showToast('🔒 Edição bloqueada no menu de engrenagem.');
+                return;
+            }
             closeRelatedLinksModal();
             openBookmarkModal(bm.id);
         };
@@ -1499,6 +2106,10 @@
     }
 
     function openBookmarkModal(id = null) {
+        if (id && db.settings?.editLocked) {
+            showToast('🔒 Edição bloqueada! Desbloqueie na engrenagem ⚙️ para editar.');
+            return;
+        }
         const modal = document.getElementById('bookmarkModal');
         const title = document.getElementById('modalTitle');
         const relEditor = document.getElementById('relatedLinksEditor');
@@ -1530,6 +2141,10 @@
     function saveBookmark(e) {
         e.preventDefault();
         const id = document.getElementById('bmId').value;
+        if (id && db.settings?.editLocked) {
+            showToast('🔒 Edição bloqueada! Desbloqueie na engrenagem ⚙️.');
+            return;
+        }
         const name = document.getElementById('bmName').value.trim();
         const url = document.getElementById('bmUrl').value.trim();
         const image = document.getElementById('bmImage').value.trim();
@@ -1547,6 +2162,7 @@
             db.bookmarks.unshift({
                 id: 'bm_' + Date.now() + Math.random().toString(36).substr(2, 5),
                 createdAt: Date.now(),
+                accessCount: 0,
                 name,
                 url,
                 image,
@@ -1563,6 +2179,10 @@
     }
 
     function deleteBookmark(id) {
+        if (db.settings?.editLocked) {
+            showToast('🔒 Exclusão bloqueada! Desbloqueie na engrenagem ⚙️ para remover.');
+            return;
+        }
         if (!confirm('Remover este favorito?')) return;
         db.bookmarks = db.bookmarks.filter(b => b.id !== id);
         saveToLocal();
@@ -1571,6 +2191,10 @@
     }
 
     function clearAllBookmarks() {
+        if (db.settings?.editLocked) {
+            showToast('🔒 Exclusão bloqueada! Desbloqueie na engrenagem ⚙️ primeiro.');
+            return;
+        }
         if (db.bookmarks.length === 0) {
             showToast('Já não há favoritos para limpar.');
             return;
@@ -1587,8 +2211,8 @@ Digite LIMPAR para confirmar:`);
         }
 
         db.bookmarks = [];
-        activeCategory = 'Todas';
-        activeTag = 'Todas';
+        selectedCategories = [];
+        selectedTags = [];
         saveToLocal();
         renderAll();
         showToast('Todos os favoritos foram removidos.');
@@ -1661,6 +2285,15 @@ Digite LIMPAR para confirmar:`);
                         if (sortEl) sortEl.value = parsed.settings.sortOrder;
                         updateShuffleButtonVisibility();
                     }
+                    if (Array.isArray(parsed.settings.categoryOrder)) {
+                        db.settings.categoryOrder = parsed.settings.categoryOrder;
+                    }
+                    if (Array.isArray(parsed.settings.tagOrder)) {
+                        db.settings.tagOrder = parsed.settings.tagOrder;
+                    }
+                    if (typeof parsed.settings.editLocked === 'boolean') {
+                        applyEditLockState(parsed.settings.editLocked);
+                    }
                     saveToLocal();
                 }
 
@@ -1715,6 +2348,7 @@ Digite LIMPAR para confirmar:`);
                         parentId: folderId,
                         type: 'bookmark',
                         createdAt: typeof bm.createdAt === 'number' ? bm.createdAt : null,
+                        accessCount: typeof bm.accessCount === 'number' && bm.accessCount >= 0 ? bm.accessCount : 0,
                         title: bm.name || bm.url,
                         url: bm.url,
                         image: bm.image || '',
@@ -1887,6 +2521,7 @@ Digite LIMPAR para confirmar:`);
                     db.bookmarks.push({
                         id: 'bm_' + Date.now() + Math.random().toString(36).substr(2, 5),
                         createdAt: typeof item.createdAt === 'number' ? item.createdAt : (Date.now() + importedBm),
+                        accessCount: typeof item.accessCount === 'number' ? item.accessCount : 0,
                         name: item.title || item.url,
                         url: item.url,
                         image: item.image || '',
@@ -1900,6 +2535,7 @@ Digite LIMPAR para confirmar:`);
                     db.bookmarks[existingIdx] = {
                         ...prev,
                         createdAt: typeof item.createdAt === 'number' ? item.createdAt : (prev.createdAt || Date.now()),
+                        accessCount: typeof item.accessCount === 'number' ? Math.max(item.accessCount, prev.accessCount || 0) : (prev.accessCount || 0),
                         name: item.title || prev.name,
                         url: item.url,
                         image: item.image || prev.image || '',
@@ -1985,11 +2621,14 @@ Digite LIMPAR para confirmar:`);
         const fileName = `${dataStr}_${horaStr}.json`;
 
         const fullBackup = {
-            version: 4,
+            version: 5,
             exportedAt: now.toISOString(),
             settings: {
                 darkTheme: document.documentElement.classList.contains('theme-dark'),
-                sortOrder: (db.settings && db.settings.sortOrder) || 'recent'
+                sortOrder: (db.settings && db.settings.sortOrder) || 'recent',
+                editLocked: Boolean(db.settings?.editLocked),
+                categoryOrder: Array.isArray(db.settings?.categoryOrder) ? db.settings.categoryOrder : [],
+                tagOrder: Array.isArray(db.settings?.tagOrder) ? db.settings.tagOrder : []
             },
             bookmarks: db.bookmarks,
             models: db.models
